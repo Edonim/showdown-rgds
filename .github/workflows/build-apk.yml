@@ -1,0 +1,66 @@
+name: Build debug APK
+
+# Applies rgds.patch (Anbernic RG DS dual-screen support) to the repository on the first run,
+# commits the result, then builds the debug APK and uploads it as an artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'rgds.patch'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply RG DS patch
+        run: |
+          if [ -f rgds.patch ]; then
+            if git apply --check rgds.patch; then
+              git apply rgds.patch
+              git rm -q -f rgds.patch
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -A
+              git commit -q -m "Adapt dual-screen layout for Anbernic RG DS (640x480)"
+              git push
+            else
+              echo "rgds.patch does not apply cleanly"
+              exit 1
+            fi
+          else
+            echo "No rgds.patch present, building the repository as it is."
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build dependencies
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: chmod +x gradlew && ./gradlew --no-daemon --console=plain :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: showdown-ds-rgds-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
