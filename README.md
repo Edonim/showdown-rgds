@@ -30,3 +30,10 @@ If this client is useful to you, [sponsor the project on GitHub](https://github.
 ## Audio credits
 
 The optional announcer clips come from [pbrchase](https://github.com/chfoo/pbrchase), using the English Pokémon Battle Revolution voice-track archive referenced by that project.
+
+## Anbernic RG DS (2 x 640 x 480)
+
+The controller deck is shown on whichever screen does not host the battle scene. If that screen is the
+default display (which Android will not accept as a Presentation target), the deck runs in a small
+companion activity launched on it. Text floors shrink on compact panels. Untested on hardware, so please
+report what you see.

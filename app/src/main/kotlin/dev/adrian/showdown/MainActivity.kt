@@ -1,6 +1,7 @@
 package dev.adrian.showdown
 
 import android.app.Activity
+import android.app.ActivityOptions
 import android.app.ActivityManager
 import android.app.Presentation
 import android.content.ComponentCallbacks2
@@ -37,6 +38,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.view.inputmethod.EditorInfo
 import java.util.ArrayDeque
+import java.lang.ref.WeakReference
 import java.util.Locale
 
 class MainActivity : Activity() {
@@ -65,6 +67,9 @@ class MainActivity : Activity() {
     private var displayManager: DisplayManager? = null
     private var secondaryPresentation: ThorPresentation? = null
     private var secondaryPresentationRequested = false
+    private var controllerActivity: ControllerActivity? = null
+    private var controllerActivityLaunchPending = false
+    private var controllerActivityLaunchAttempts = 0
     private var activityResumed = false
     private val secondaryDisplayRetry = Runnable {
         if (secondaryPresentationRequested && activityResumed && !isFinishing) showSecondaryDisplay()
@@ -423,6 +428,7 @@ class MainActivity : Activity() {
         battleAudio = BattleAudio(this, spriteCache, session, lightweightBattlePlayback)
         battleAudio.setPlaybackSpeed(replaySpeed)
         battleAudio.updateOptions(session)
+        activeInstanceRef = WeakReference(this)
         displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         setContentView(createPrimaryScreen())
         displayManager?.registerDisplayListener(displayListener, null)
@@ -481,6 +487,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (activeInstanceRef?.get() === this) activeInstanceRef = null
         activityResumed = false
         battleScene?.releaseRetainedResources()
         commandDeck?.releaseRetainedResources()
@@ -802,6 +809,10 @@ class MainActivity : Activity() {
             scheduleSecondaryDisplayRetry()
             return
         }
+        if (!ControllerDisplayPolicy.canUsePresentation(display.toCandidate())) {
+            showControllerActivity(display)
+            return
+        }
         val presentation = ThorPresentation(this, display)
         secondaryPresentation = presentation
         presentation.setOnDismissListener {
@@ -819,7 +830,7 @@ class MainActivity : Activity() {
             return
         } catch (_: WindowManager.InvalidDisplayException) {
             if (secondaryPresentation === presentation) secondaryPresentation = null
-            scheduleSecondaryDisplayRetry()
+            showControllerActivity(display)
             return
         }
         configurePresentationWindow(presentation.window)
@@ -838,13 +849,114 @@ class MainActivity : Activity() {
     }
 
     private fun findThorDisplay(): Display? {
-        return displayManager?.displays?.firstOrNull { display ->
-            display.displayId != Display.DEFAULT_DISPLAY &&
-                ThorDisplayProfile.isThorLowerDisplay(
-                    display.mode.physicalWidth,
-                    display.mode.physicalHeight
-                )
+        val manager = displayManager ?: return null
+        val displays = manager.displays
+        val chosen = ControllerDisplayPolicy.choose(
+            hostDisplayId(),
+            displays.map { it.toCandidate() }
+        ) ?: return null
+        return displays.firstOrNull { it.displayId == chosen.displayId }
+    }
+
+    private fun hostDisplayId(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return display?.displayId ?: Display.DEFAULT_DISPLAY
         }
+        @Suppress("DEPRECATION")
+        return windowManager.defaultDisplay.displayId
+    }
+
+    private fun Display.toCandidate() = ControllerDisplayCandidate(
+        displayId = displayId,
+        widthPixels = mode.physicalWidth,
+        heightPixels = mode.physicalHeight,
+        supportsPresentation = (flags and (Display.FLAG_PRESENTATION or Display.FLAG_PRIVATE)) == Display.FLAG_PRESENTATION
+    )
+
+    /**
+     * Fallback for dual-screen handhelds whose second screen is the default display (so Android refuses a
+     * Presentation there): the controller deck runs in a small companion activity on that display.
+     */
+    private fun showControllerActivity(display: Display) {
+        if (isFinishing || !activityResumed) return
+        controllerActivity?.let { existing ->
+            if (!existing.isFinishing && !existing.isDestroyed) {
+                existing.requestControllerFocus()
+                return
+            }
+            controllerActivity = null
+        }
+        if (controllerActivityLaunchPending) return
+        if (controllerActivityLaunchAttempts >= MAX_CONTROLLER_ACTIVITY_LAUNCH_ATTEMPTS) return
+        controllerActivityLaunchAttempts += 1
+        controllerActivityLaunchPending = true
+        window.decorView.postDelayed({
+            controllerActivityLaunchPending = false
+            if (controllerActivity == null) scheduleSecondaryDisplayRetry()
+        }, 3000)
+        val intent = Intent(this, ControllerActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        try {
+            val options = ActivityOptions.makeBasic().setLaunchDisplayId(display.displayId)
+            startActivity(intent, options.toBundle())
+        } catch (_: RuntimeException) {
+            controllerActivityLaunchPending = false
+        }
+    }
+
+    internal fun attachControllerActivity(activity: ControllerActivity): FrameLayout {
+        controllerActivity = activity
+        controllerActivityLaunchPending = false
+        controllerActivityLaunchAttempts = 0
+        val frame = FrameLayout(activity)
+        commandDeck = CommandDeckView(activity, session, spriteCache, createDeckInteractionListener())
+        frame.addView(commandDeck, FrameLayout.LayoutParams(-1, -1))
+        return frame
+    }
+
+    internal fun detachControllerActivity(activity: ControllerActivity) {
+        if (controllerActivity !== activity) return
+        commandDeck?.releaseRetainedResources()
+        commandDeck = null
+        controllerActivity = null
+        if (secondaryPresentationRequested && !isFinishing && activityResumed) scheduleSecondaryDisplayRetry()
+    }
+
+    internal fun dispatchControllerKeyFromCompanion(event: KeyEvent): Boolean {
+        if (event.action != KeyEvent.ACTION_DOWN) return false
+        if (ShowdownDialog.dispatchControllerKey(this, event.keyCode)) return true
+        if (event.repeatCount > 0 && isConfirmButton(event.keyCode)) return true
+        return handleControllerKey(event.keyCode)
+    }
+
+    internal fun dispatchControllerMotionFromCompanion(event: MotionEvent): Boolean =
+        handleControllerMotionEvent(event)
+
+    private fun createDeckInteractionListener(): CommandDeckView.InteractionListener = object : CommandDeckView.InteractionListener {
+        override fun onNavigation() {
+            battleAudio.playNavigation()
+        }
+
+        override fun onConfirmation() {
+            battleAudio.playConfirm()
+        }
+
+        override fun onCancelChoice() {
+            cancelChoice()
+            battleAudio.playCancel()
+        }
+
+        override fun onReplayPauseToggled() {
+            setReplayPaused(!replayPaused)
+        }
+
+        override fun onReplaySpeedSelected(speed: Float) {
+            setReplaySpeed(speed)
+        }
+
+        override fun isReplayPaused() = replayPaused
+
+        override fun replaySpeed() = replaySpeed
     }
 
     private fun dismissSecondaryDisplay() {
@@ -853,6 +965,10 @@ class MainActivity : Activity() {
         commandDeck?.releaseRetainedResources()
         commandDeck = null
         secondaryPresentation?.dismiss()
+        controllerActivity?.finish()
+        controllerActivity = null
+        controllerActivityLaunchPending = false
+        controllerActivityLaunchAttempts = 0
     }
 
     private fun handleControllerKey(keyCode: Int): Boolean {
@@ -6556,32 +6672,7 @@ class MainActivity : Activity() {
             val presentationContext = getContext()
             val frame = FrameLayout(presentationContext)
             controllerFrame = frame
-            commandDeck = CommandDeckView(presentationContext, session, spriteCache, object : CommandDeckView.InteractionListener {
-                override fun onNavigation() {
-                    battleAudio.playNavigation()
-                }
-
-                override fun onConfirmation() {
-                    battleAudio.playConfirm()
-                }
-
-                override fun onCancelChoice() {
-                    cancelChoice()
-                    battleAudio.playCancel()
-                }
-
-                override fun onReplayPauseToggled() {
-                    setReplayPaused(!replayPaused)
-                }
-
-                override fun onReplaySpeedSelected(speed: Float) {
-                    setReplaySpeed(speed)
-                }
-
-                override fun isReplayPaused() = replayPaused
-
-                override fun replaySpeed() = replaySpeed
-            })
+            commandDeck = CommandDeckView(presentationContext, session, spriteCache, createDeckInteractionListener())
             frame.addView(commandDeck, FrameLayout.LayoutParams(-1, -1))
             frame.isFocusable = true
             frame.isFocusableInTouchMode = true
@@ -6632,6 +6723,9 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private var activeInstanceRef: WeakReference<MainActivity>? = null
+        internal fun activeInstance(): MainActivity? = activeInstanceRef?.get()
+        const val MAX_CONTROLLER_ACTIVITY_LAUNCH_ATTEMPTS = 6
         const val BATTLE_REJOIN_TIMEOUT_MILLIS = 15_000L
         const val SESSION_RESTORE_TIMEOUT_MILLIS = 5_000L
         const val DEFAULT_BATTLE_SPEED = 0.75f

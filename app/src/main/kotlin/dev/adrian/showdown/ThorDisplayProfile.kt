@@ -20,10 +20,16 @@ object ThorDisplayProfile {
     const val ENCLOSURE_HEIGHT_MILLIMETRES = 94f
     const val ENCLOSURE_DEPTH_MILLIMETRES = 25.6f
     const val LOWER_MINIMUM_TEXT_SP = 18f
+    const val COMPACT_MAX_LONG_SIDE_PIXELS = 900
+    const val COMPACT_MINIMUM_TEXT_PIXELS = 14f
 
     fun isThorLowerDisplay(widthPixels: Int, heightPixels: Int): Boolean =
         (widthPixels == LOWER_WIDTH_PIXELS && heightPixels == LOWER_HEIGHT_PIXELS) ||
             (widthPixels == LOWER_HEIGHT_PIXELS && heightPixels == LOWER_WIDTH_PIXELS)
+
+    /** Small 4:3 handheld panels such as the 640 x 480 screens of the Anbernic RG DS. */
+    fun isCompactDisplay(widthPixels: Int, heightPixels: Int): Boolean =
+        maxOf(widthPixels, heightPixels) <= COMPACT_MAX_LONG_SIDE_PIXELS
 
     fun kindFor(widthPixels: Int, heightPixels: Int): ThorDisplayKind = if (
         widthPixels <= 1400 && heightPixels >= 900 && widthPixels.toFloat() / heightPixels < 1.4f
@@ -48,7 +54,9 @@ object ThorDisplayProfile {
         heightPixels: Int,
         scaledDensity: Float = 1f,
         minimumTextSp: Float = LOWER_MINIMUM_TEXT_SP
-    ): Float = when (kindFor(widthPixels, heightPixels)) {
+    ): Float = if (isCompactDisplay(widthPixels, heightPixels)) {
+        COMPACT_MINIMUM_TEXT_PIXELS
+    } else when (kindFor(widthPixels, heightPixels)) {
         ThorDisplayKind.UPPER -> 24f
         ThorDisplayKind.LOWER -> maxOf(32f, minimumTextSp * scaledDensity)
     }
