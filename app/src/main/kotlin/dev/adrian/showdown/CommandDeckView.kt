@@ -588,9 +588,19 @@ class CommandDeckView(
     }
 
     private fun drawBackground(canvas: Canvas, width: Float, height: Float) {
-        paint.shader = LinearGradient(0f, 0f, width, height, Color.rgb(8, 17, 28), Color.rgb(18, 43, 47), Shader.TileMode.CLAMP)
+        paint.style = Paint.Style.FILL
+        paint.shader = LinearGradient(
+            0f, 0f, width * 0.82f, height,
+            intArrayOf(Color.rgb(5, 15, 27), Color.rgb(10, 34, 48), Color.rgb(8, 29, 37)),
+            floatArrayOf(0f, 0.58f, 1f),
+            Shader.TileMode.CLAMP
+        )
         canvas.drawRect(0f, 0f, width, height, paint)
-        paint.shader = RadialGradient(width * 0.84f, height * 0.12f, width * 0.72f, Color.argb(48, 78, 205, 231), Color.argb(0, 78, 205, 231), Shader.TileMode.CLAMP)
+        paint.shader = RadialGradient(
+            width * 0.88f, height * 0.08f, width * 0.82f,
+            Color.argb(42, 70, 190, 210), Color.argb(0, 70, 190, 210),
+            Shader.TileMode.CLAMP
+        )
         canvas.drawRect(0f, 0f, width, height, paint)
         paint.shader = null
     }
@@ -948,23 +958,33 @@ class CommandDeckView(
             val bounds = RectF(tabLeft, top, tabLeft + tabWidth, top + tabHeight)
             tabBounds[index] = bounds
             val selected = session.panel == panel
-            if (selected) {
-                paint.shader = LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom, Color.rgb(29, 122, 133), Color.rgb(12, 73, 101), Shader.TileMode.CLAMP)
-            } else {
-                paint.shader = LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom, Color.argb(168, 37, 67, 86), Color.argb(154, 13, 31, 48), Shader.TileMode.CLAMP)
-            }
-            canvas.drawRoundRect(bounds, 18f * scale, 18f * scale, paint)
+            paint.style = Paint.Style.FILL
+            paint.shader = LinearGradient(
+                bounds.left, bounds.top, bounds.right, bounds.bottom,
+                if (selected) Color.rgb(31, 132, 151) else Color.argb(205, 22, 43, 59),
+                if (selected) Color.rgb(13, 83, 111) else Color.argb(190, 8, 25, 39),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(bounds, 20f * scale, 20f * scale, paint)
             paint.shader = null
+            if (selected) {
+                paint.color = Color.argb(34, 115, 236, 226)
+                canvas.drawRoundRect(RectF(bounds.left + 3f * scale, bounds.top + 3f * scale, bounds.right - 3f * scale, bounds.bottom - 3f * scale), 17f * scale, 17f * scale, paint)
+            }
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = if (selected) 2.5f * scale else 1.25f * scale
-            paint.color = if (selected) Color.rgb(131, 204, 200) else Color.argb(110, 166, 197, 216)
-            canvas.drawRoundRect(bounds, 18f * scale, 18f * scale, paint)
+            paint.strokeWidth = if (selected) 2.5f * scale else 1f * scale
+            paint.color = if (selected) Color.rgb(122, 224, 218) else Color.argb(92, 155, 190, 208)
+            canvas.drawRoundRect(bounds, 20f * scale, 20f * scale, paint)
             paint.style = Paint.Style.FILL
             paint.textAlign = Paint.Align.CENTER
             paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            paint.textSize = readableTextSize(32f, scale, 28f)
-            paint.color = if (selected) Color.rgb(225, 240, 242) else Color.rgb(198, 215, 226)
-            canvas.drawText(tabName(panel), tabLeft + tabWidth / 2f, centeredTextBaseline(bounds.centerY()), paint)
+            paint.textSize = readableTextSize(31f, scale, 27f)
+            paint.color = if (selected) Color.WHITE else Color.rgb(177, 198, 211)
+            canvas.drawText(tabName(panel), bounds.centerX(), centeredTextBaseline(bounds.centerY()), paint)
+            if (selected) {
+                paint.color = Color.rgb(111, 230, 219)
+                canvas.drawRoundRect(bounds.left + 24f * scale, bounds.bottom - 5f * scale, bounds.right - 24f * scale, bounds.bottom - 2f * scale, 2f * scale, 2f * scale, paint)
+            }
         }
         paint.textAlign = Paint.Align.LEFT
     }
@@ -1740,64 +1760,82 @@ class CommandDeckView(
 
     private fun drawMoveRow(canvas: Canvas, bounds: RectF, move: BattleSession.MoveOption, focused: Boolean, pressProgress: Float, scale: Float) {
         val palette = movePalette(move.type)
-        val pressDepth = pressProgress * 6f * scale
+        val pressDepth = pressProgress * 4f * scale
         val card = RectF(bounds).apply { offset(0f, pressDepth) }
+        val surface = RectF(card.left + 2f * scale, card.top + 2f * scale, card.right - 2f * scale, card.bottom - 5f * scale)
+        val accent = palette.highlight
+
         paint.style = Paint.Style.FILL
-        paint.color = Color.argb(232, 1, 10, 18)
-        canvas.drawPath(moveRowPath(RectF(bounds).apply { offset(0f, 8f * scale) }, scale), paint)
-        val surface = RectF(card.left + 2f * scale, card.top + 2f * scale, card.right - 2f * scale, card.bottom - 6f * scale)
+        paint.color = Color.argb(150, 0, 5, 12)
+        canvas.drawPath(moveRowPath(RectF(bounds).apply { offset(0f, 7f * scale) }, scale), paint)
         paint.shader = LinearGradient(
-            surface.left,
-            surface.top,
-            surface.right,
-            surface.bottom,
-            intArrayOf(palette.highlight, palette.base, palette.shadow),
-            floatArrayOf(0f, 0.52f, 1f),
+            surface.left, surface.top, surface.right, surface.bottom,
+            intArrayOf(
+                if (focused) Color.rgb(35, 61, 76) else Color.rgb(24, 43, 57),
+                if (focused) Color.rgb(19, 39, 54) else Color.rgb(12, 28, 41)
+            ),
+            null,
             Shader.TileMode.CLAMP
         )
         canvas.drawPath(moveRowPath(surface, scale), paint)
         paint.shader = null
-        if (move.disabled) {
-            paint.color = Color.argb(132, 3, 12, 20)
+
+        val accentRail = RectF(surface.left + 2f * scale, surface.top + 3f * scale, surface.left + 13f * scale, surface.bottom - 3f * scale)
+        paint.color = if (move.disabled) Color.argb(90, 130, 145, 153) else accent
+        canvas.drawRoundRect(accentRail, 5f * scale, 5f * scale, paint)
+
+        if (focused) {
+            paint.color = Color.argb(28, Color.red(accent), Color.green(accent), Color.blue(accent))
             canvas.drawPath(moveRowPath(surface, scale), paint)
         }
+        if (move.disabled) {
+            paint.color = Color.argb(118, 2, 8, 14)
+            canvas.drawPath(moveRowPath(surface, scale), paint)
+        }
+
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = if (focused) 3f * scale else 1.5f * scale
-        paint.color = if (focused) Color.rgb(225, 255, 247) else Color.argb(174, Color.red(palette.edge), Color.green(palette.edge), Color.blue(palette.edge))
+        paint.strokeWidth = if (focused) 3f * scale else 1.2f * scale
+        paint.color = if (focused) Color.rgb(130, 232, 224) else Color.argb(92, 155, 190, 208)
         canvas.drawPath(moveRowPath(surface, scale), paint)
         paint.style = Paint.Style.FILL
-        if (focused) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2f * scale
-            paint.color = Color.argb(154, 118, 239, 223)
-            canvas.drawPath(moveRowPath(RectF(surface).apply { inset(-4f * scale, -4f * scale) }, scale), paint)
-            paint.style = Paint.Style.FILL
-        }
-        drawMovePressAnimation(canvas, surface, palette, pressProgress, scale)
-        val iconChip = RectF(surface.right - 84f * scale, surface.top + 14f * scale, surface.right - 24f * scale, surface.top + 54f * scale)
-        paint.color = Color.argb(108, 0, 14, 25)
-        canvas.drawRoundRect(iconChip, 16f * scale, 16f * scale, paint)
+
+        val iconChip = RectF(surface.right - 82f * scale, surface.top + 13f * scale, surface.right - 25f * scale, surface.top + 70f * scale)
+        paint.color = Color.argb(190, 5, 18, 29)
+        canvas.drawRoundRect(iconChip, 17f * scale, 17f * scale, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1f * scale
+        paint.color = Color.argb(100, 220, 240, 247)
+        canvas.drawRoundRect(iconChip, 17f * scale, 17f * scale, paint)
+        paint.style = Paint.Style.FILL
         typeIcon(move.type)?.let { icon ->
             source.set(0, 0, icon.width, icon.height)
             destination.set(iconChip.centerX() - 17f * scale, iconChip.centerY() - 17f * scale, iconChip.centerX() + 17f * scale, iconChip.centerY() + 17f * scale)
             paint.alpha = 255
             canvas.drawBitmap(icon, source, destination, paint)
         }
+
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         paint.textAlign = Paint.Align.LEFT
         paint.textSize = moveNameSize(move.name, scale)
-        val moveNameLeft = surface.left + 42f * scale
+        val moveNameLeft = surface.left + 34f * scale
         drawSoftText(
             canvas,
-            fitTextToWidth(move.name, iconChip.left - moveNameLeft - 16f * scale),
+            fitTextToWidth(move.name, iconChip.left - moveNameLeft - 18f * scale),
             moveNameLeft,
-            surface.top + 54f * scale,
-            PAPER,
-            0.85f * scale
+            surface.top + 55f * scale,
+            if (move.disabled) Color.rgb(139, 154, 164) else Color.rgb(244, 249, 252),
+            0.35f * scale
         )
-        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-        paint.textSize = readableTextSize(30f, scale, 26f)
-        drawSoftText(canvas, "PP ${move.pp} / ${move.maxPp}", surface.left + 42f * scale, surface.bottom - 23f * scale, PAPER, 0.65f * scale)
+
+        val ppText = "PP  ${move.pp}/${move.maxPp}"
+        paint.textSize = readableTextSize(26f, scale, 23f)
+        paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        val ppWidth = paint.measureText(ppText)
+        val ppPill = RectF(surface.left + 32f * scale, surface.bottom - 48f * scale, surface.left + 32f * scale + ppWidth + 26f * scale, surface.bottom - 13f * scale)
+        paint.color = Color.argb(155, 3, 15, 25)
+        canvas.drawRoundRect(ppPill, 12f * scale, 12f * scale, paint)
+        paint.color = if (move.disabled) Color.rgb(126, 143, 153) else Color.rgb(205, 222, 231)
+        canvas.drawText(ppText, ppPill.left + 13f * scale, centeredTextBaseline(ppPill.centerY()), paint)
     }
 
     private fun moveRowPath(bounds: RectF, scale: Float): Path {

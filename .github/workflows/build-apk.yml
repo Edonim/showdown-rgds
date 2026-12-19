@@ -8,8 +8,10 @@ on:
   push:
     branches:
       - main
+      - 'ui/**'
     paths:
       - 'rgds2.patch'
+      - 'app/src/main/kotlin/**'
 
 permissions:
   contents: write
