@@ -1,7 +1,7 @@
 name: Build debug APK
 
-# Applies rgds.patch (Anbernic RG DS dual-screen support) to the repository on the first run,
-# commits the result, then builds the debug APK and uploads it as an artifact.
+# If rgds2.patch is present in the repository root it is applied and committed first (sprite pack support),
+# then the debug APK is built and uploaded as an artifact.
 
 on:
   workflow_dispatch:
@@ -9,8 +9,7 @@ on:
     branches:
       - main
     paths:
-      - 'rgds.patch'
-      - '.github/workflows/build-apk.yml'
+      - 'rgds2.patch'
 
 permissions:
   contents: write
@@ -22,23 +21,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Apply RG DS patch
+      - name: Apply pending patch
         run: |
-          if [ -f rgds.patch ]; then
-            if git apply --check rgds.patch; then
-              git apply rgds.patch
-              git rm -q -f rgds.patch
+          if [ -f rgds2.patch ]; then
+            if git apply --recount --whitespace=nowarn --check rgds2.patch; then
+              git apply --recount --whitespace=nowarn rgds2.patch
+              git rm -q -f rgds2.patch
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
               git add -A
-              git commit -q -m "Adapt dual-screen layout for Anbernic RG DS (640x480)"
+              git commit -q -m "Add Classic 2D sprite style and offline sprite pack support"
               git push
             else
-              echo "rgds.patch does not apply cleanly"
+              echo "rgds2.patch does not apply cleanly"
               exit 1
             fi
           else
-            echo "No rgds.patch present, building the repository as it is."
+            echo "No pending patch, building the repository as it is."
           fi
 
       - name: Set up Java
@@ -48,7 +47,9 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '15859902'
 
       - name: Install Android build dependencies
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
