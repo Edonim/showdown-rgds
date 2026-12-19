@@ -266,7 +266,8 @@ class BattleSession {
         val displayName: String,
         val animatedCollection: String
     ) {
-        MODERN_3D("HD-first animated", "xyani")
+        MODERN_3D("HD-first animated", "xyani"),
+        CLASSIC_2D("Classic 2D", "ani")
     }
 
     enum class FeedbackType {
@@ -1686,13 +1687,14 @@ class BattleSession {
         soundEffects: Boolean,
         music: Boolean,
         haptics: Boolean,
-        announcer: Boolean = false
+        announcer: Boolean = false,
+        spriteStyle: SpriteStyle = SpriteStyle.MODERN_3D
     ) {
         soundEffectsEnabled = soundEffects
         musicEnabled = music
         hapticsEnabled = haptics
         announcerEnabled = announcer
-        this.spriteStyle = SpriteStyle.MODERN_3D
+        this.spriteStyle = spriteStyle
         notifyListeners()
     }
 
@@ -6390,7 +6392,7 @@ class BattleSession {
         5 -> "Background music ${if (musicEnabled) "on" else "off"}"
         6 -> "Haptics ${if (hapticsEnabled) "on" else "off"}"
         7 -> "PBR announcer ${if (announcerEnabled) "on" else "off"}"
-        8 -> "Sprite style ${spriteStyle.displayName}"
+        8 -> "Sprite style ${spriteStyle.displayName}${ShowdownSpritePack.styleLabelSuffix(spriteStyle)}"
         9 -> "Team library"
         10 -> "Rooms"
         11 -> "Showdown account"
@@ -6446,8 +6448,9 @@ class BattleSession {
                     "PBR announcer ${if (announcerEnabled) "enabled." else "disabled."}"
                 }
                 8 -> {
-                    spriteStyle = SpriteStyle.MODERN_3D
-                    "HD-first animated sprite style enabled."
+                    val styles = SpriteStyle.values()
+                    spriteStyle = styles[(spriteStyle.ordinal + 1) % styles.size]
+                    "${spriteStyle.displayName} sprite style enabled."
                 }
                 9 -> {
                     publishClientAction(ClientAction.CONFIGURE_TEAM)

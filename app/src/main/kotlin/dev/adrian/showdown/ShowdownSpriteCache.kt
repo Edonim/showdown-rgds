@@ -1417,6 +1417,7 @@ class ShowdownSpriteCache(context: Context) : AutoCloseable {
     }
 
     private fun loadBytes(path: String): File? {
+        ShowdownSpritePack.resolve(path)?.let { return it }
         val extension = showdownCacheExtension(path)
         val file = File(diskCache, "${digest(path)}.$extension")
         return runCatching {

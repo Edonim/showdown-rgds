@@ -127,7 +127,15 @@ object ShowdownAssetPaths {
             }
         }
         collections.forEach { collection ->
-            speciesNames.forEach { name -> candidates += animatedBattleSprite(name, request.side, collection, request.shiny) }
+            speciesNames.forEach { name ->
+                if (request.style == BattleSession.SpriteStyle.CLASSIC_2D) {
+                    showdownSpriteIds(name).forEach { id ->
+                        candidates += "sprites/${spriteCollection(collection, request.side, request.shiny)}/$id.gif"
+                    }
+                } else {
+                    candidates += animatedBattleSprite(name, request.side, collection, request.shiny)
+                }
+            }
         }
         if (request.style == BattleSession.SpriteStyle.MODERN_3D && request.backFacing) {
             speciesNames.forEach { name -> candidates += animatedBattleSprite(name, request.side, "ani", request.shiny) }
@@ -411,6 +419,21 @@ object ShowdownAssetPaths {
         return id.takeUnless {
             it.isBlank() || it == "noitem" || it == "no-item" || it == "unknownitem" || it == "unknown-item"
         }
+    }
+
+    private val hyphenatedBaseSpecies = listOf("ho-oh", "porygon-z", "jangmo-o", "hakamo-o", "kommo-o", "nidoran-f", "nidoran-m")
+
+    /** Showdown names forme sprites `<species>-<forme>` (for example `charizard-megax`), without other punctuation. */
+    fun showdownSpriteIds(species: String): List<String> {
+        val lower = species.trim().lowercase(Locale.ROOT)
+        fun flat(text: String) = text.replace(Regex("[^a-z0-9]"), "")
+        val specialBase = hyphenatedBaseSpecies.firstOrNull { lower == it || lower.startsWith("$it-") }
+        val base = specialBase ?: lower.substringBefore('-')
+        val forme = if (specialBase != null) lower.removePrefix(specialBase).trimStart('-') else lower.substringAfter('-', "")
+        return buildList {
+            if (flat(forme).isNotEmpty()) add("${flat(base)}-${flat(forme)}")
+            add(animationId(species))
+        }.distinct()
     }
 
     fun animationId(value: String) = value.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")

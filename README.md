@@ -37,3 +37,14 @@ The controller deck is shown on whichever screen does not host the battle scene.
 default display (which Android will not accept as a Presentation target), the deck runs in a small
 companion activity launched on it. Text floors shrink on compact panels. Untested on hardware, so please
 report what you see.
+
+## Classic 2D sprites and the offline pack
+
+The sprite style entry of the in-game menu now cycles between the HD-first 3D sprites and **Classic 2D**
+(animated Gen 5 style sprites, Gen 1 to 9). Classic 2D asks one source only, so it loads much faster.
+
+To make it fully offline, build the pack on a computer with `python3 tools/build_sprite_pack.py --out <folder>`
+and copy the resulting `ShowdownSprites` folder to the root of the internal storage or of the SD card (or into the
+app's own `Android/data/dev.adrian.showdown/files/` folder, which needs no permission). Reading a folder outside the
+app needs the "All files access" permission, which the app asks for once. Sprites missing from the pack, or no pack
+at all, fall back to the online source.

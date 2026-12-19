@@ -2164,14 +2164,16 @@ class BattleSessionTest {
     }
 
     @Test
-    fun modernXySpritesAreTheDefaultAndRemainEnabled() {
+    fun modernXySpritesAreTheDefaultAndTheMenuCyclesThroughTheStyles() {
         val session = BattleSession()
 
         assertEquals(BattleSession.SpriteStyle.MODERN_3D, session.spriteStyle)
         session.selectPanel(BattleSession.Panel.MENU)
         session.selectMenuItem(8)
         session.confirmSelection()
+        assertEquals(BattleSession.SpriteStyle.CLASSIC_2D, session.spriteStyle)
 
+        session.confirmSelection()
         assertEquals(BattleSession.SpriteStyle.MODERN_3D, session.spriteStyle)
     }
 
@@ -4102,9 +4104,9 @@ class BattleSessionTest {
         session.selectMenuItem(8)
         session.confirmSelection()
 
-        assertEquals(BattleSession.SpriteStyle.MODERN_3D, session.spriteStyle)
-        assertEquals("Sprite style HD-first animated", session.menuItems()[8])
-        assertEquals("HD-first animated sprite style enabled.", session.status)
+        assertEquals(BattleSession.SpriteStyle.CLASSIC_2D, session.spriteStyle)
+        assertEquals("Sprite style Classic 2D (online)", session.menuItems()[8])
+        assertEquals("Classic 2D sprite style enabled.", session.status)
     }
 
     @Test

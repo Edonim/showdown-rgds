@@ -10,13 +10,16 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Display
@@ -356,6 +359,7 @@ class MainActivity : Activity() {
                 BattleSession.ClientAction.CANCEL_CHOICE -> cancelChoice()
                 BattleSession.ClientAction.SETTINGS_CHANGED -> {
                     persistUserPreferences()
+                    onSpriteStyleSettingsChanged()
                     battleAudio.updateOptions(session)
                 }
             }
@@ -648,6 +652,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         activityResumed = true
+        if (::session.isInitialized && session.spriteStyle == BattleSession.SpriteStyle.CLASSIC_2D) {
+            ShowdownSpritePack.refresh(applicationContext)
+        }
         configureWindow()
         showSecondaryDisplay()
         if (::session.isInitialized && session.isLiveBattleActive()) ensureBattleMoveInfoLoaded()
@@ -6558,17 +6565,35 @@ class MainActivity : Activity() {
     private fun loadUserPreferences() {
         val preferences = getSharedPreferences("showdown", MODE_PRIVATE)
         replaySpeed = BattlePlaybackSpeed.coerce(preferences.getFloat("battle_speed", DEFAULT_BATTLE_SPEED))
-        val runtimeSpriteStyle = BattleSession.SpriteStyle.MODERN_3D
-        preferences.edit()
-            .putString("sprite_style", runtimeSpriteStyle.name)
-            .putBoolean("sprite_style_migrated", true)
-            .apply()
+        val savedSpriteStyle = BattleSession.SpriteStyle.values()
+            .firstOrNull { it.name == preferences.getString("sprite_style", null) }
+            ?: BattleSession.SpriteStyle.MODERN_3D
+        ShowdownSpritePack.refresh(applicationContext)
         session.applyUserPreferences(
             soundEffects = preferences.getBoolean("sound_effects", true),
             music = preferences.getBoolean("music", true),
             haptics = preferences.getBoolean("haptics", true),
-            announcer = preferences.getBoolean("announcer", false)
+            announcer = preferences.getBoolean("announcer", false),
+            spriteStyle = savedSpriteStyle
         )
+    }
+
+    private fun onSpriteStyleSettingsChanged() {
+        if (session.spriteStyle != BattleSession.SpriteStyle.CLASSIC_2D) return
+        if (ShowdownSpritePack.refresh(applicationContext) != null) return
+        requestAllFilesAccessOnce()
+    }
+
+    /** Lets the app read a `ShowdownSprites` folder outside its own storage; asked once, the online sprites keep working without it. */
+    private fun requestAllFilesAccessOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) return
+        val preferences = getSharedPreferences("showdown", MODE_PRIVATE)
+        if (preferences.getBoolean("sprite_pack_access_asked", false)) return
+        preferences.edit().putBoolean("sprite_pack_access_asked", true).apply()
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
+        } catch (_: RuntimeException) {
+        }
     }
 
     private fun persistUserPreferences() {
