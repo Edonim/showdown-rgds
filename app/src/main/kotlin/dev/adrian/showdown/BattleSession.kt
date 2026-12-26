@@ -299,6 +299,7 @@ class BattleSession {
         EXPORT_REPLAY,
         SAVE_REPLAY,
         OPEN_REPLAY_CONTROLS,
+        OPEN_DISPLAY_SETTINGS,
         SETTINGS_CHANGED,
         TOGGLE_BATTLE_TIMER,
         CANCEL_CHOICE
@@ -1680,6 +1681,14 @@ class BattleSession {
     fun setMatchFormat(format: MatchFormat) {
         matchFormat = ShowdownFormatCompatibility.canonical(format)
         status = "Battle format: ${matchFormatDisplayLabel()}"
+        notifyListeners()
+    }
+
+    fun setSpriteStyle(style: SpriteStyle) {
+        if (spriteStyle == style) return
+        spriteStyle = style
+        status = "${style.displayName} sprite style enabled."
+        publishClientAction(ClientAction.SETTINGS_CHANGED)
         notifyListeners()
     }
 
@@ -6448,9 +6457,8 @@ class BattleSession {
                     "PBR announcer ${if (announcerEnabled) "enabled." else "disabled."}"
                 }
                 8 -> {
-                    val styles = SpriteStyle.values()
-                    spriteStyle = styles[(spriteStyle.ordinal + 1) % styles.size]
-                    "${spriteStyle.displayName} sprite style enabled."
+                    publishClientAction(ClientAction.OPEN_DISPLAY_SETTINGS)
+                    "Opening display and sprite settings."
                 }
                 9 -> {
                     publishClientAction(ClientAction.CONFIGURE_TEAM)

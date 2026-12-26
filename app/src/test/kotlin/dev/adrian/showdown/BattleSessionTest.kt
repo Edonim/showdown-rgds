@@ -2164,19 +2164,22 @@ class BattleSessionTest {
     }
 
     @Test
-    fun modernXySpritesAreTheDefaultAndTheMenuCyclesThroughTheStyles() {
+    fun modernXySpritesAreTheDefaultAndTheMenuOpensTheDisplaySettings() {
         val session = BattleSession()
+        val actions = mutableListOf<BattleSession.ClientAction>()
+        session.addClientActionListener { actions += it }
 
         assertEquals(BattleSession.SpriteStyle.MODERN_3D, session.spriteStyle)
         session.selectPanel(BattleSession.Panel.MENU)
         session.selectMenuItem(8)
         session.confirmSelection()
-        assertEquals(BattleSession.SpriteStyle.CLASSIC_2D, session.spriteStyle)
-
-        session.confirmSelection()
         assertEquals(BattleSession.SpriteStyle.MODERN_3D, session.spriteStyle)
-    }
+        assertTrue(BattleSession.ClientAction.OPEN_DISPLAY_SETTINGS in actions)
 
+        session.setSpriteStyle(BattleSession.SpriteStyle.CLASSIC_2D)
+        assertEquals(BattleSession.SpriteStyle.CLASSIC_2D, session.spriteStyle)
+        assertEquals("Sprite style Classic 2D (online)", session.menuItems()[8])
+    }
     @Test
     fun requestExposesBattleGimmicksAndUsesTheSelectedGimmick() {
         val session = BattleSession()
@@ -4104,9 +4107,9 @@ class BattleSessionTest {
         session.selectMenuItem(8)
         session.confirmSelection()
 
-        assertEquals(BattleSession.SpriteStyle.CLASSIC_2D, session.spriteStyle)
-        assertEquals("Sprite style Classic 2D (online)", session.menuItems()[8])
-        assertEquals("Classic 2D sprite style enabled.", session.status)
+        assertEquals(BattleSession.SpriteStyle.MODERN_3D, session.spriteStyle)
+        assertEquals("Sprite style HD-first animated", session.menuItems()[8])
+        assertEquals("Opening display and sprite settings.", session.status)
     }
 
     @Test

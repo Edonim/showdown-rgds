@@ -3338,10 +3338,10 @@ class BattleSceneView(
         const val ACCESSIBLE_INSPECT_DETAILS_ID = 200
         const val ACCESSIBLE_PLAYER_PARTY_BASE = 300
         const val ACCESSIBLE_OPPONENT_PARTY_BASE = 400
-        const val INK = 0xFFF0F7FF.toInt()
-        const val CYAN = 0xFF4AE7FF.toInt()
-        const val MAGENTA = 0xFFFF49B0.toInt()
-        const val MUTED = 0xFFBBD1EA.toInt()
+        val INK = UiTheme.map(0xFFF0F7FF.toInt())
+        val CYAN = UiTheme.map(0xFF4AE7FF.toInt())
+        val MAGENTA = UiTheme.map(0xFFFF49B0.toInt())
+        val MUTED = UiTheme.map(0xFFBBD1EA.toInt())
     }
 
     private enum class PartyBallState {

@@ -267,6 +267,7 @@ private fun consumeGifSubBlocks(input: InputStream, digest: MessageDigest? = nul
 }
 
 class ShowdownSpriteCache(context: Context) : AutoCloseable {
+    private val packContext: Context = context.applicationContext
     class SpriteAsset private constructor(
         private val bitmap: Bitmap?,
         private val movie: Movie?,
@@ -1423,6 +1424,7 @@ class ShowdownSpriteCache(context: Context) : AutoCloseable {
         return runCatching {
             if (!file.isFile && !downloadTo(file, path)) return null
             file.setLastModified(System.currentTimeMillis())
+            ShowdownSpritePack.saveCopy(packContext, path, file)
             trimDiskCache()
             file
         }.getOrNull()

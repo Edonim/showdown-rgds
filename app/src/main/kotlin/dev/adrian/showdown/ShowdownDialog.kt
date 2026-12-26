@@ -2,7 +2,7 @@ package dev.adrian.showdown
 
 import android.app.Dialog
 import android.content.Context
-import android.graphics.Color
+import dev.adrian.showdown.ThemedColor as Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.Editable

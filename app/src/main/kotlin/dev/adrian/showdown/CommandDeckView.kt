@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Color
+import dev.adrian.showdown.ThemedColor as Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -2955,11 +2955,11 @@ class CommandDeckView(
 
     private companion object {
         val TABS = arrayOf(BattleSession.Panel.MOVES, BattleSession.Panel.TEAM, BattleSession.Panel.ACTIVITY, BattleSession.Panel.MENU)
-        const val PAPER = 0xFFEFF8FF.toInt()
-        const val CYAN = 0xFF3EE5FF.toInt()
-        const val FOCUS = 0xFF70D8FF.toInt()
-        const val MAGENTA = 0xFFFF4AB0.toInt()
-        const val MUTED = 0xFF97B1D1.toInt()
+        val PAPER = UiTheme.map(0xFFEFF8FF.toInt())
+        val CYAN = UiTheme.map(0xFF3EE5FF.toInt())
+        val FOCUS = UiTheme.map(0xFF70D8FF.toInt())
+        val MAGENTA = UiTheme.map(0xFFFF4AB0.toInt())
+        val MUTED = UiTheme.map(0xFF97B1D1.toInt())
         const val FAIRY_GLYPH_OPTICAL_OFFSET_PIXELS = 2f
         const val TEAM_STATIC_FALLBACK_DELAY_MILLIS = 350L
         const val TEAM_STATIC_FALLBACK_RETRY_DELAY_MILLIS = 800L

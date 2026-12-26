@@ -7,7 +7,7 @@ import android.app.Presentation
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
+import dev.adrian.showdown.ThemedColor as Color
 import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.net.Uri
@@ -355,6 +355,7 @@ class MainActivity : Activity() {
                 BattleSession.ClientAction.EXPORT_REPLAY -> showReplayActions()
                 BattleSession.ClientAction.SAVE_REPLAY -> saveBattleReplay()
                 BattleSession.ClientAction.OPEN_REPLAY_CONTROLS -> showReplayControls()
+                BattleSession.ClientAction.OPEN_DISPLAY_SETTINGS -> showDisplaySettings()
                 BattleSession.ClientAction.TOGGLE_BATTLE_TIMER -> toggleBattleTimer()
                 BattleSession.ClientAction.CANCEL_CHOICE -> cancelChoice()
                 BattleSession.ClientAction.SETTINGS_CHANGED -> {
@@ -382,6 +383,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UiTheme.mode = UiTheme.fromName(getSharedPreferences("showdown", MODE_PRIVATE).getString("ui_theme", null))
         configureWindow()
         val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
@@ -716,8 +718,8 @@ class MainActivity : Activity() {
     }
 
     private fun configureWindow() {
-        window.statusBarColor = 0xFF071329.toInt()
-        window.navigationBarColor = 0xFF071329.toInt()
+        window.statusBarColor = UiTheme.map(0xFF071329.toInt())
+        window.navigationBarColor = UiTheme.map(0xFF071329.toInt())
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
@@ -1612,7 +1614,7 @@ class MainActivity : Activity() {
                 roomRows.addView(TextView(this).apply {
                     text = "Loading public rooms…"
                     setTextSize(17f)
-                    setTextColor(0xffdceff2.toInt())
+                    setTextColor(UiTheme.map(0xffdceff2.toInt()))
                     setPadding((16f * density).toInt(), (18f * density).toInt(), (16f * density).toInt(), (18f * density).toInt())
                 }, LinearLayout.LayoutParams(-1, -2))
                 return
@@ -1624,7 +1626,7 @@ class MainActivity : Activity() {
                 roomRows.addView(TextView(this).apply {
                     text = "No matching rooms"
                     setTextSize(17f)
-                    setTextColor(0xffdceff2.toInt())
+                    setTextColor(UiTheme.map(0xffdceff2.toInt()))
                     setPadding((16f * density).toInt(), (18f * density).toInt(), (16f * density).toInt(), (18f * density).toInt())
                 }, LinearLayout.LayoutParams(-1, -2))
                 return
@@ -1755,7 +1757,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val content = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffdceff2.toInt())
+            setTextColor(UiTheme.map(0xffdceff2.toInt()))
             setTextIsSelectable(true)
             setPadding((10f * density).toInt(), (8f * density).toInt(), (10f * density).toInt(), (8f * density).toInt())
         }
@@ -1827,7 +1829,7 @@ class MainActivity : Activity() {
             links.addView(TextView(this).apply {
                 text = "No matching tournaments"
                 setTextSize(17f)
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setPadding((16f * density).toInt(), (18f * density).toInt(), (16f * density).toInt(), (18f * density).toInt())
             }, LinearLayout.LayoutParams(-1, -2))
         }
@@ -1861,15 +1863,15 @@ class MainActivity : Activity() {
     private fun styleDynamicDialogButton(button: Button) {
         val density = resources.displayMetrics.density
         button.isAllCaps = false
-        button.setTextColor(0xffe5fcf8.toInt())
+        button.setTextColor(UiTheme.map(0xffe5fcf8.toInt()))
         button.setTextSize(15f)
         button.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         button.minHeight = (50f * density).toInt()
         button.minimumHeight = (50f * density).toInt()
         button.setPadding((14f * density).toInt(), 0, (14f * density).toInt(), 0)
         button.background = GradientDrawable().apply {
-            setColor(0xff187c81.toInt())
-            setStroke((1f * density).toInt(), 0xff79dad3.toInt())
+            setColor(UiTheme.map(0xff187c81.toInt()))
+            setStroke((1f * density).toInt(), UiTheme.map(0xff79dad3.toInt()))
             cornerRadius = 14f * density
         }
     }
@@ -2034,7 +2036,7 @@ class MainActivity : Activity() {
         val loading = TextView(this).apply {
             text = "Loading ${target.trim()}…"
             setTextSize(18f)
-            setTextColor(0xffd5e9ed.toInt())
+            setTextColor(UiTheme.map(0xffd5e9ed.toInt()))
             setPadding((24f * density).toInt(), (22f * density).toInt(), (24f * density).toInt(), (22f * density).toInt())
         }
         val dialog = ShowdownDialogBuilder(this)
@@ -2075,7 +2077,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val summary = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffdceff2.toInt())
+            setTextColor(UiTheme.map(0xffdceff2.toInt()))
             setTextIsSelectable(true)
             setPadding((10f * density).toInt(), (8f * density).toInt(), (10f * density).toInt(), (8f * density).toInt())
             text = buildUserDetailsSummary(profile)
@@ -2153,7 +2155,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val messages = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffe1f0f3.toInt())
+            setTextColor(UiTheme.map(0xffe1f0f3.toInt()))
             setPadding((10f * density).toInt(), (8f * density).toInt(), (10f * density).toInt(), (8f * density).toInt())
             setTextIsSelectable(true)
         }
@@ -2257,7 +2259,7 @@ class MainActivity : Activity() {
         }
         val messages = TextView(this).apply {
             setTextSize(18f)
-            setTextColor(0xfff2f6ff.toInt())
+            setTextColor(UiTheme.map(0xfff2f6ff.toInt()))
             setPadding(0, (8f * density).toInt(), 0, (8f * density).toInt())
             setTextIsSelectable(true)
         }
@@ -2345,7 +2347,7 @@ class MainActivity : Activity() {
         }
         val messages = TextView(this).apply {
             setTextSize(18f)
-            setTextColor(0xfff2f6ff.toInt())
+            setTextColor(UiTheme.map(0xfff2f6ff.toInt()))
             setPadding(0, (8f * density).toInt(), 0, (8f * density).toInt())
             setTextIsSelectable(true)
         }
@@ -2425,12 +2427,12 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val status = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffc7e8e8.toInt())
+            setTextColor(UiTheme.map(0xffc7e8e8.toInt()))
             setPadding((8f * density).toInt(), (6f * density).toInt(), (8f * density).toInt(), (10f * density).toInt())
         }
         val details = TextView(this).apply {
             setTextSize(16f)
-            setTextColor(0xffe1f0f3.toInt())
+            setTextColor(UiTheme.map(0xffe1f0f3.toInt()))
             setPadding((8f * density).toInt(), (8f * density).toInt(), (8f * density).toInt(), (8f * density).toInt())
             setTextIsSelectable(true)
         }
@@ -3469,14 +3471,14 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             addView(TextView(this@MainActivity).apply {
                 text = "Battle format"
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setTextSize(16f)
                 setPadding(0, 0, 0, (8f * resources.displayMetrics.density).toInt())
             }, LinearLayout.LayoutParams(-1, -2))
             addView(formatButton, LinearLayout.LayoutParams(-1, -2))
             addView(TextView(this@MainActivity).apply {
                 text = "Opponent username"
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setTextSize(16f)
                 setPadding(0, (16f * resources.displayMetrics.density).toInt(), 0, (8f * resources.displayMetrics.density).toInt())
             }, LinearLayout.LayoutParams(-1, -2))
@@ -3832,7 +3834,7 @@ class MainActivity : Activity() {
         }
         val details = TextView(this).apply {
             text = "Registered accounts keep your name, friends, teams, and ladder progress. The anti-spam answer is Pikachu."
-            setTextColor(0xffdceff2.toInt())
+            setTextColor(UiTheme.map(0xffdceff2.toInt()))
             setTextSize(16f)
             setPadding(0, 0, 0, (12f * resources.displayMetrics.density).toInt())
         }
@@ -3934,7 +3936,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val resources = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffdceff2.toInt())
+            setTextColor(UiTheme.map(0xffdceff2.toInt()))
             setTextIsSelectable(true)
             text = listOf(
                 "Pokémon Showdown is a competitive battle simulator.",
@@ -4018,14 +4020,14 @@ class MainActivity : Activity() {
         ShowdownChangelog.entries(version).forEach { entry ->
             content.addView(TextView(this).apply {
                 text = entry.version
-                setTextColor(0xffa9f5ed.toInt())
+                setTextColor(UiTheme.map(0xffa9f5ed.toInt()))
                 setTextSize(19f)
                 typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
                 setPadding(0, (8f * density).toInt(), 0, (4f * density).toInt())
             })
             content.addView(TextView(this).apply {
                 text = entry.changes.joinToString("\n") { "• $it" }
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setTextSize(17f)
                 setLineSpacing(0f, 1.12f)
                 setPadding(0, 0, 0, (8f * density).toInt())
@@ -4067,7 +4069,7 @@ class MainActivity : Activity() {
         val sprite = ShowdownPokedexSpriteView(this)
         val details = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffe1f0f3.toInt())
+            setTextColor(UiTheme.map(0xffe1f0f3.toInt()))
             setLineSpacing(5f, 1f)
             setPadding((12f * density).toInt(), (10f * density).toInt(), (12f * density).toInt(), (10f * density).toInt())
             setTextIsSelectable(true)
@@ -4134,7 +4136,7 @@ class MainActivity : Activity() {
             results.addView(TextView(this).apply {
                 text = if (pokedexLoading) "Loading the live Pokédex…" else "Pokédex data is unavailable."
                 setTextSize(17f)
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setPadding((12f * resources.displayMetrics.density).toInt(), (14f * resources.displayMetrics.density).toInt(), (12f * resources.displayMetrics.density).toInt(), (14f * resources.displayMetrics.density).toInt())
             })
             return
@@ -4143,7 +4145,7 @@ class MainActivity : Activity() {
             results.addView(TextView(this).apply {
                 text = "Type a Pokémon name to search."
                 setTextSize(17f)
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setPadding((12f * resources.displayMetrics.density).toInt(), (14f * resources.displayMetrics.density).toInt(), (12f * resources.displayMetrics.density).toInt(), (14f * resources.displayMetrics.density).toInt())
             })
             return
@@ -4154,7 +4156,7 @@ class MainActivity : Activity() {
             results.addView(TextView(this).apply {
                 text = "No Pokémon matched “$query”."
                 setTextSize(17f)
-                setTextColor(0xffdceff2.toInt())
+                setTextColor(UiTheme.map(0xffdceff2.toInt()))
                 setPadding((12f * density).toInt(), (14f * density).toInt(), (12f * density).toInt(), (14f * density).toInt())
             })
             return
@@ -4230,7 +4232,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val content = TextView(this).apply {
             setTextSize(17f)
-            setTextColor(0xffdceff2.toInt())
+            setTextColor(UiTheme.map(0xffdceff2.toInt()))
             setTextIsSelectable(true)
             setPadding((10f * density).toInt(), (8f * density).toInt(), (10f * density).toInt(), (8f * density).toInt())
         }
@@ -4443,7 +4445,7 @@ class MainActivity : Activity() {
         }
         val resultSummary = TextView(this).apply {
             setTextSize(16f)
-            setTextColor(0xffa9e8e2.toInt())
+            setTextColor(UiTheme.map(0xffa9e8e2.toInt()))
             setPadding(0, (8f * density).toInt(), 0, (8f * density).toInt())
         }
         val resultList = LinearLayout(this).apply {
@@ -4495,7 +4497,7 @@ class MainActivity : Activity() {
                 resultList.addView(TextView(this).apply {
                     text = if (teams.isEmpty()) "No teams yet. Add a team or import a backup." else "No teams match this search."
                     setTextSize(17f)
-                    setTextColor(0xffcfe1e8.toInt())
+                    setTextColor(UiTheme.map(0xffcfe1e8.toInt()))
                     setPadding((12f * density).toInt(), (12f * density).toInt(), (12f * density).toInt(), (12f * density).toInt())
                 })
             } else {
@@ -4705,7 +4707,7 @@ class MainActivity : Activity() {
         val density = resources.displayMetrics.density
         val content = TextView(this).apply {
             setTextSize(16f)
-            setTextColor(0xffdceff2.toInt())
+            setTextColor(UiTheme.map(0xffdceff2.toInt()))
             setTextIsSelectable(true)
             setPadding((10f * density).toInt(), (8f * density).toInt(), (10f * density).toInt(), (8f * density).toInt())
         }
@@ -4965,7 +4967,7 @@ class MainActivity : Activity() {
         }
         val shareView = TextView(this).apply {
             setTextSize(16f)
-            setTextColor(0xffa9e8e2.toInt())
+            setTextColor(UiTheme.map(0xffa9e8e2.toInt()))
             setTextIsSelectable(true)
             text = existing?.let { team ->
                 team.remoteId?.let {
@@ -5090,12 +5092,12 @@ class MainActivity : Activity() {
             text = "Defensive coverage  ▾"
             setTextSize(17f)
             setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-            setTextColor(0xffe4f5ff.toInt())
+            setTextColor(UiTheme.map(0xffe4f5ff.toInt()))
             setPadding((14f * resources.displayMetrics.density).toInt(), (12f * resources.displayMetrics.density).toInt(), (14f * resources.displayMetrics.density).toInt(), (8f * resources.displayMetrics.density).toInt())
         }
         val coverageSummary = TextView(this).apply {
             setTextSize(14f)
-            setTextColor(0xffa8cbd9.toInt())
+            setTextColor(UiTheme.map(0xffa8cbd9.toInt()))
             setPadding((14f * resources.displayMetrics.density).toInt(), 0, (14f * resources.displayMetrics.density).toInt(), (12f * resources.displayMetrics.density).toInt())
         }
         val coverageRows = LinearLayout(this).apply {
@@ -5143,7 +5145,7 @@ class MainActivity : Activity() {
                     setTextColor(if (Color.luminance(typeColor) > 0.55f) Color.rgb(9, 29, 44) else Color.WHITE)
                     background = GradientDrawable().apply {
                         setColor(typeColor)
-                        setStroke((1f * density).toInt(), 0xff7694a3.toInt())
+                        setStroke((1f * density).toInt(), UiTheme.map(0xff7694a3.toInt()))
                         cornerRadius = 999f
                     }
                     setPadding((8f * density).toInt(), (5f * density).toInt(), (8f * density).toInt(), (5f * density).toInt())
@@ -5158,7 +5160,7 @@ class MainActivity : Activity() {
                 row.addView(TextView(this).apply {
                     text = stats
                     setTextSize(14f)
-                    setTextColor(0xffd6e8f0.toInt())
+                    setTextColor(UiTheme.map(0xffd6e8f0.toInt()))
                 }, LinearLayout.LayoutParams(0, -2, 1f))
                 coverageRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
                     topMargin = (4f * density).toInt()
@@ -5601,7 +5603,7 @@ class MainActivity : Activity() {
             addView(TextView(this@MainActivity).apply {
                 text = "Moves · up to four for standard battles"
                 setTextSize(15f)
-                setTextColor(0xffa9e8e2.toInt())
+                setTextColor(UiTheme.map(0xffa9e8e2.toInt()))
                 setPadding((2f * density).toInt(), 0, 0, (6f * density).toInt())
             }, LinearLayout.LayoutParams(-1, -2))
             moves.forEachIndexed { index, field ->
@@ -5795,7 +5797,7 @@ class MainActivity : Activity() {
                 text = label
                 setTextSize(13f)
                 setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-                setTextColor(0xffa9e8e2.toInt())
+                setTextColor(UiTheme.map(0xffa9e8e2.toInt()))
                 setPadding((4f * density).toInt(), (8f * density).toInt(), (4f * density).toInt(), (2f * density).toInt())
             }, LinearLayout.LayoutParams(-1, -2))
             addView(field, LinearLayout.LayoutParams(-1, -2))
@@ -5811,12 +5813,12 @@ class MainActivity : Activity() {
         container.addView(TextView(this).apply {
             text = title
             setTextSize(15f)
-            setTextColor(0xffa9e8e2.toInt())
+            setTextColor(UiTheme.map(0xffa9e8e2.toInt()))
             setPadding((2f * density).toInt(), 0, 0, (6f * density).toInt())
         }, LinearLayout.LayoutParams(-1, -2))
         val summary = TextView(this).apply {
             setTextSize(14f)
-            setTextColor(0xff8fbfc7.toInt())
+            setTextColor(UiTheme.map(0xff8fbfc7.toInt()))
             setPadding((2f * density).toInt(), 0, 0, (6f * density).toInt())
         }
         container.addView(summary, LinearLayout.LayoutParams(-1, -2))
@@ -5838,7 +5840,7 @@ class MainActivity : Activity() {
                 cell.addView(TextView(this).apply {
                     text = TEAM_STAT_NAMES[index]
                     setTextSize(14f)
-                    setTextColor(0xffd6f3f0.toInt())
+                    setTextColor(UiTheme.map(0xffd6f3f0.toInt()))
                     gravity = android.view.Gravity.CENTER
                 }, LinearLayout.LayoutParams(-1, -2))
                 val field = EditText(this).apply {
@@ -6093,7 +6095,7 @@ class MainActivity : Activity() {
         }
         val status = TextView(this).apply {
             setTextSize(16f)
-            setTextColor(0xffa9e8e2.toInt())
+            setTextColor(UiTheme.map(0xffa9e8e2.toInt()))
             setPadding(0, (10f * density).toInt(), 0, (10f * density).toInt())
         }
         val results = LinearLayout(this).apply {
@@ -6120,7 +6122,7 @@ class MainActivity : Activity() {
                 results.addView(TextView(this).apply {
                     text = "No replays found."
                     setTextSize(17f)
-                    setTextColor(0xffdceff2.toInt())
+                    setTextColor(UiTheme.map(0xffdceff2.toInt()))
                     setPadding((12f * density).toInt(), (16f * density).toInt(), (12f * density).toInt(), (16f * density).toInt())
                 })
             } else {
@@ -6568,6 +6570,7 @@ class MainActivity : Activity() {
         val savedSpriteStyle = BattleSession.SpriteStyle.values()
             .firstOrNull { it.name == preferences.getString("sprite_style", null) }
             ?: BattleSession.SpriteStyle.MODERN_3D
+        ShowdownSpritePack.saveWhilePlaying = preferences.getBoolean("sprite_save_while_playing", true)
         ShowdownSpritePack.refresh(applicationContext)
         session.applyUserPreferences(
             soundEffects = preferences.getBoolean("sound_effects", true),
@@ -6576,6 +6579,46 @@ class MainActivity : Activity() {
             announcer = preferences.getBoolean("announcer", false),
             spriteStyle = savedSpriteStyle
         )
+    }
+
+    private val spritePackDownloader by lazy { ShowdownSpritePackDownloader(this) }
+
+    private fun showDisplaySettings() {
+        val preferences = getSharedPreferences("showdown", MODE_PRIVATE)
+        val downloading = spritePackDownloader.isRunning
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions += "Sprite style: ${session.spriteStyle.displayName}${ShowdownSpritePack.styleLabelSuffix(session.spriteStyle)} (change)" to {
+            val styles = BattleSession.SpriteStyle.values()
+            session.setSpriteStyle(styles[(session.spriteStyle.ordinal + 1) % styles.size])
+        }
+        actions += "Save sprites while playing: ${if (ShowdownSpritePack.saveWhilePlaying) "On" else "Off"}" to {
+            ShowdownSpritePack.saveWhilePlaying = !ShowdownSpritePack.saveWhilePlaying
+            preferences.edit().putBoolean("sprite_save_while_playing", ShowdownSpritePack.saveWhilePlaying).apply()
+        }
+        if (downloading) {
+            actions += "Stop the sprite pack download" to { spritePackDownloader.stop() }
+        } else {
+            actions += "Download the full sprite pack (about 270 MB)" to {
+                spritePackDownloader.start(includeShiny = false) { runOnUiThread { session.setConnectionStatus(spritePackDownloader.statusLine()) } }
+            }
+            actions += "Download the full pack with shiny (about 540 MB)" to {
+                spritePackDownloader.start(includeShiny = true) { runOnUiThread { session.setConnectionStatus(spritePackDownloader.statusLine()) } }
+            }
+        }
+        val currentTheme = UiTheme.fromName(preferences.getString("ui_theme", null))
+        val nextTheme = UiThemeMode.values()[(currentTheme.ordinal + 1) % UiThemeMode.values().size]
+        actions += "Interface theme: ${currentTheme.label} (change, restart the app to apply)" to {
+            preferences.edit().putString("ui_theme", nextTheme.name).apply()
+            android.widget.Toast.makeText(this, "${nextTheme.label} theme will apply after restarting the app.", android.widget.Toast.LENGTH_LONG).show()
+        }
+        ShowdownDialogBuilder(this)
+            .setTitle("Display and sprites\n${spritePackDownloader.statusLine()}")
+            .setItems(actions.map { it.first }.toTypedArray()) { _, selected ->
+                actions[selected].second()
+                showDisplaySettings()
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun onSpriteStyleSettingsChanged() {
@@ -6736,8 +6779,8 @@ class MainActivity : Activity() {
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         )
         presentationWindow.setDimAmount(0f)
-        presentationWindow.statusBarColor = 0xFF071329.toInt()
-        presentationWindow.navigationBarColor = 0xFF071329.toInt()
+        presentationWindow.statusBarColor = UiTheme.map(0xFF071329.toInt())
+        presentationWindow.navigationBarColor = UiTheme.map(0xFF071329.toInt())
         presentationWindow.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or

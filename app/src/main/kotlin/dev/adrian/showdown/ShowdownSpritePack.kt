@@ -16,6 +16,30 @@ object ShowdownSpritePack {
     var root: File? = null
         private set
 
+    @Volatile
+    var saveWhilePlaying: Boolean = true
+
+    /** The pack folder to write into: the current one, else the app folder on the volume with most free space. */
+    fun writableRoot(context: Context): File {
+        root?.takeIf { it.canWrite() }?.let { return it }
+        val directories = runCatching { context.getExternalFilesDirs(null).filterNotNull() }.getOrDefault(emptyList())
+        val best = directories.maxByOrNull { it.usableSpace } ?: context.filesDir
+        return File(best, FOLDER_NAME).also { it.mkdirs() }
+    }
+
+    /** Keeps a permanent copy of a sprite that was just downloaded, so later battles do not need the network. */
+    fun saveCopy(context: Context, path: String, source: File) {
+        if (!saveWhilePlaying || !path.startsWith("sprites/ani") || path.contains("..")) return
+        runCatching {
+            val target = File(writableRoot(context), path)
+            if (target.isFile && target.length() > 0L) return
+            target.parentFile?.mkdirs()
+            val part = File(target.parentFile, target.name + ".part")
+            source.copyTo(part, overwrite = true)
+            if (!part.renameTo(target)) part.delete() else if (root == null) refresh(context)
+        }
+    }
+
     fun isPackRoot(directory: File): Boolean =
         File(directory, "sprites/ani").isDirectory ||
             File(directory, "ani").isDirectory ||
